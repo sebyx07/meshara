@@ -219,7 +219,7 @@ impl MdnsDiscovery {
         let service_info = ServiceInfo::new(
             Self::SERVICE_TYPE,
             &service_name,
-            &format!("{}.local.", &service_name),
+            &format!("{}.local.", service_name),
             "",
             port,
             Some(properties),
