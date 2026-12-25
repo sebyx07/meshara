@@ -2,7 +2,7 @@
 //!
 //! Provides high-level functions for encrypting and decrypting messages between nodes.
 
-use super::keys::{Identity, PublicKey};
+use super::keys::{random_seed, Identity, PublicKey};
 use crate::error::{CryptoError, Result};
 use chacha20poly1305::{
     aead::{Aead, KeyInit, OsRng},
@@ -99,7 +99,7 @@ pub fn encrypt_for_recipient(
     plaintext: &[u8],
 ) -> Result<EncryptedMessage> {
     // Generate ephemeral keypair for this message
-    let ephemeral_secret = X25519StaticSecret::random_from_rng(OsRng);
+    let ephemeral_secret = X25519StaticSecret::from(*random_seed());
     let ephemeral_public = X25519PublicKey::from(&ephemeral_secret);
 
     // Perform key exchange to get shared secret

@@ -24,9 +24,9 @@ smol = { version = "2.0", optional = true }
 
 # Cryptography - RustCrypto suite (audited, widely trusted)
 # Digital signatures (Ed25519)
-ed25519-dalek = { version = "2.1", features = ["rand_core", "hazmat"] }
+ed25519-dalek = { version = "3", features = ["rand_core", "hazmat"] }
 # Key exchange (X25519)
-x25519-dalek = { version = "2.0", features = ["static_secrets"] }
+x25519-dalek = { version = "3", features = ["static_secrets"] }
 # Authenticated encryption (ChaCha20-Poly1305)
 chacha20poly1305 = "0.10"
 # Hashing (BLAKE3)

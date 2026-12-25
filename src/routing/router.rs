@@ -413,7 +413,9 @@ mod tests {
         use rustls::RootCertStore;
 
         let root_store = RootCertStore::empty();
-        let config = ClientConfig::builder()
+        let config = ClientConfig::builder_with_provider(crate::network::tls::crypto_provider())
+            .with_safe_default_protocol_versions()
+            .unwrap()
             .with_root_certificates(root_store)
             .with_no_client_auth();
 
