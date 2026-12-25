@@ -15,7 +15,14 @@ use chacha20poly1305::{
 use ed25519_dalek::{SigningKey, VerifyingKey};
 use rand::RngCore;
 use x25519_dalek::{PublicKey as X25519PublicKey, StaticSecret as X25519StaticSecret};
-use zeroize::{Zeroize, ZeroizeOnDrop};
+use zeroize::{Zeroize, ZeroizeOnDrop, Zeroizing};
+
+/// 32 bytes from the operating system, for a new secret key; wiped when dropped.
+pub(super) fn random_seed() -> Zeroizing<[u8; 32]> {
+    let mut seed = Zeroizing::new([0u8; 32]);
+    OsRng.fill_bytes(seed.as_mut_slice());
+    seed
+}
 
 /// A complete cryptographic identity for a Meshara node
 ///
@@ -59,13 +66,11 @@ impl Identity {
     /// let public_key = identity.public_key();
     /// ```
     pub fn generate() -> Self {
-        let mut csprng = OsRng;
-
         // Generate Ed25519 signing key
-        let signing_keypair = SigningKey::generate(&mut csprng);
+        let signing_keypair = SigningKey::from_bytes(&random_seed());
 
         // Generate X25519 encryption key
-        let encryption_keypair = X25519StaticSecret::random_from_rng(csprng);
+        let encryption_keypair = X25519StaticSecret::from(*random_seed());
 
         Self {
             signing_keypair,
