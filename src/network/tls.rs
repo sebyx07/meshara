@@ -7,12 +7,20 @@ use crate::crypto::Identity;
 use crate::error::{NetworkError, Result};
 use crate::network::MESHARA_ALPN;
 use rcgen::{CertificateParams, DistinguishedName, DnType, KeyPair, PKCS_ED25519};
+use rustls::crypto::CryptoProvider;
 use rustls::pki_types::{CertificateDer, PrivateKeyDer};
 use rustls::{ClientConfig, RootCertStore, ServerConfig};
 use std::sync::Arc;
 use time::OffsetDateTime;
 use tokio::net::TcpListener;
 use tokio_rustls::TlsAcceptor;
+
+/// The cryptography TLS runs on: the one the application installed, else rustls' own default.
+pub(crate) fn crypto_provider() -> Arc<CryptoProvider> {
+    CryptoProvider::get_default()
+        .cloned()
+        .unwrap_or_else(|| Arc::new(rustls::crypto::aws_lc_rs::default_provider()))
+}
 
 /// TLS configuration for Meshara node
 ///
@@ -79,7 +87,9 @@ impl TlsConfig {
     pub fn client_config(&self) -> Arc<ClientConfig> {
         // Create a custom verifier that accepts all certificates
         // We'll verify peer identity via public key pinning at a higher layer
-        let mut config = ClientConfig::builder()
+        let mut config = ClientConfig::builder_with_provider(crypto_provider())
+            .with_safe_default_protocol_versions()
+            .expect("the crypto provider supports no TLS version")
             .dangerous()
             .with_custom_certificate_verifier(Arc::new(NoVerifier))
             .with_client_auth_cert(self.certificates.clone(), self.private_key.clone_key())
@@ -111,7 +121,9 @@ impl TlsConfig {
     /// ```
     pub fn server_config(&self) -> Arc<ServerConfig> {
         // Create server config with our certificate
-        let mut config = ServerConfig::builder()
+        let mut config = ServerConfig::builder_with_provider(crypto_provider())
+            .with_safe_default_protocol_versions()
+            .expect("the crypto provider supports no TLS version")
             .with_no_client_auth()
             .with_single_cert(self.certificates.clone(), self.private_key.clone_key())
             .expect("Failed to create server config");

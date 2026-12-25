@@ -5,7 +5,7 @@
 
 mod connection;
 mod discovery;
-mod tls;
+pub(crate) mod tls;
 
 pub use connection::{Connection, ConnectionPool, ConnectionState};
 pub use discovery::{DiscoveryConfig, DiscoveryMethod, PeerAddress, PeerInfo, PeerStore};
